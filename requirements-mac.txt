@@ -1,0 +1,10 @@
+mss
+opencv-python
+pillow
+numpy
+ocrmac
+imagehash
+pyautogui
+pynput
+pyobjc-framework-Cocoa 
+pyobjc-framework-Quartz

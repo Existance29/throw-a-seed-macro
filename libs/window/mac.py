@@ -19,10 +19,12 @@ from ApplicationServices import (
     AXValueGetValue,
     kAXValueCGPointType,
     kAXValueCGSizeType,
+    kAXErrorSuccess
 )
-from CoreGraphics import CGPoint, CGSize
+from Quartz import CGPoint, CGSize
 import CoreFoundation
 from typing import Optional
+import objc
  
  
 # ---------------------------------------------------------------------------
@@ -100,6 +102,16 @@ def get_window_by_title(
                 return pid, win
     return None
  
+def get_pid_by_app_name(name: str) -> Optional[int]:
+    """Find a running application by its name, regardless of window state."""
+
+    for app in NSWorkspace.sharedWorkspace().runningApplications():
+        app_name = app.localizedName() or ""
+
+        if name.lower() in app_name.lower():
+            return app.processIdentifier()
+
+    return None
  
 # ---------------------------------------------------------------------------
 # WindowManager
@@ -313,6 +325,31 @@ class WindowManager:
         self._assert_alive()
         win = self._get_main_window()
         _ax_set(win, kAXMinimizedAttribute, True)
+    
+    def maximise(self):
+        """Maximise the main window to fill the screen."""
+        self._assert_alive()
+
+        win = self._get_main_window()
+
+        pos = AXValueCreate(kAXValueCGPointType, CGPoint(0, 0))
+
+        size = AXValueCreate(kAXValueCGSizeType, CGSize(99999, 99999))
+
+        if not _ax_set(win, kAXPositionAttribute, pos):
+            raise RuntimeError("Failed to maximise window position.")
+
+        if not _ax_set(win, kAXSizeAttribute, size):
+            raise RuntimeError("Failed to maximise window size.")
+    
+    def fullscreen(self):
+        """Set an app to fullscreen mode"""
+        win = self._get_main_window()
+
+        # Try setting fullscreen state
+        result = AXUIElementSetAttributeValue(win, "AXFullScreen", objc.YES) #if fullscreen else objc.NO)
+        if result == kAXErrorSuccess:
+            raise RuntimeError("Failed to fullscreen window")
  
     def restore(self):
         """Restore a minimised window."""

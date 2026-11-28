@@ -22,7 +22,7 @@ def screenshot(
             Format of the returned image. Must be one of "mss", "pil", "cv2_alpha", or "cv2_noalpha". Defaults to "mss".
 
     Returns:
-        mss.screenshot.ScreenShot | PIL.Image.Image | np.ndarray: 
+        mss.screenshot.ScreenShot | PIL.Image.Image | np.ndarray
             Screenshot in the requested format.
     """
     with mss.mss() as sct:
@@ -39,9 +39,9 @@ def screenshot(
         elif fmt == "pil":
             return Image.frombytes("RGBA", sct_img.size, sct_img.bgra, "raw", "BGRA")
         elif fmt == "cv2_alpha":
-            return np.array(sct_img)
+            return np.array(sct_img) #in BGRA
         elif fmt == "cv2_noalpha":
-            return np.array(sct_img)[:, :, :3]
+            return np.array(sct_img)[:, :, :3] #in BGR
         else:
             raise ValueError(
                 'output_format must be "mss", "pil", "cv2_alpha", or "cv2_noalpha"'
