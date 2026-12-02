@@ -1,0 +1,10 @@
+mss
+opencv-python
+pillow
+numpy
+imagehash
+pyautogui
+pynput
+winocr
+Pydirectinput
+pywin32

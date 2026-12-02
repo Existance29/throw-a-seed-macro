@@ -105,7 +105,17 @@ def get_window_by_title(
 def get_pid_by_app_name(name: str) -> Optional[int]:
     """Find a running application by its name, regardless of window state."""
 
-    for app in NSWorkspace.sharedWorkspace().runningApplications():
+    apps = NSWorkspace.sharedWorkspace().runningApplications()
+
+    # Prefer exact match
+    for app in apps:
+        app_name = app.localizedName() or ""
+
+        if app_name.lower() == name.lower():
+            return app.processIdentifier()
+
+    # Fall back to partial match
+    for app in apps:
         app_name = app.localizedName() or ""
 
         if name.lower() in app_name.lower():
